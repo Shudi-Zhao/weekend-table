@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>阿瓦隆 Avalon</title>
+<style>
+:root{--bg:#10142b;--card:#1b2142;--line:#353d6e;--text:#f3efe2;--dim:#aab0d0;--gold:#f0c96a;--good:#58c4a7;--bad:#e8697a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"PingFang SC","Noto Sans SC",system-ui,sans-serif}
+#app{max-width:480px;margin:0 auto;padding:20px 16px 48px;min-height:100vh}
+h1{color:var(--gold);text-align:center;margin:8px 0;font-size:28px}
+h2{color:var(--gold);font-size:21px;margin:8px 0 12px;text-align:center}
+small,.en{display:block;color:var(--dim);font-size:13px;line-height:1.4}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.center{text-align:center}
+.big{font-size:64px;line-height:1.2}
+button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:48px;width:100%;margin:6px 0;cursor:pointer}
+button small{color:inherit;opacity:.75}
+button.primary{background:var(--gold);border-color:var(--gold);color:#1a1530;font-weight:700}
+button.good{background:var(--good);color:#06261d;border:0;font-weight:700}
+button.bad{background:var(--bad);color:#300a10;border:0;font-weight:700}
+button.sel{border:2px solid var(--gold);background:#3a3566}
+button:disabled{opacity:.4}
+.row{display:flex;gap:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{margin:0;overflow-wrap:anywhere}
+input[type=text]{font:inherit;width:100%;padding:10px;margin:4px 0;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+label.opt{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+label.opt input{width:22px;height:22px;flex:none}
+.quests{display:flex;justify-content:space-between;margin:12px 0}
+.q{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.q.cur{border-color:var(--gold)}.q.s{background:var(--good);color:#06261d}.q.f{background:var(--bad);color:#300a10}
+.names{margin:8px 0;font-size:18px;font-weight:700;overflow-wrap:anywhere}
+body{background:radial-gradient(circle at 20% 0,#3b2b6b 0,transparent 55%),radial-gradient(circle at 90% 90%,#14506a 0,transparent 50%),var(--bg);background-attachment:fixed}
+.card{background:rgba(38,46,92,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 28px #0005}
+h1{font-size:34px;letter-spacing:2px;text-shadow:0 0 24px #f0c96a88}
+button{transition:transform .12s,box-shadow .2s}button:active{transform:scale(.95)}
+button.primary{background:linear-gradient(135deg,#ffe29a,#f0a95a);box-shadow:0 6px 20px #f0a95a55}
+.enter>*{animation:up .45s both}.enter>*:nth-child(2){animation-delay:.06s}.enter>*:nth-child(3){animation-delay:.12s}.enter>*:nth-child(n+4){animation-delay:.18s}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.enter>.flip{animation:flip .7s both}@keyframes flip{from{opacity:0;transform:perspective(800px) rotateY(90deg)}}
+.float{animation:float 3s ease-in-out infinite}@keyframes float{50%{transform:translateY(-10px)}}
+svg.av{width:44px;height:44px;border-radius:50%;flex:none;vertical-align:middle}
+svg.av.xl{width:96px;height:96px}
+.who{display:flex;align-items:center;gap:8px;justify-content:center}
+.faces{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.prow{display:flex;gap:8px;align-items:center}.prow button{width:60px;flex:none;padding:6px;margin:4px 0}
+.avgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.avgrid button{margin:0;font-size:13px;padding:8px 2px}.avgrid svg.av{width:64px;height:64px;display:block;margin:0 auto}
+.map{position:relative;padding:4px 0}.map:before{content:"";position:absolute;left:50%;top:30px;bottom:30px;border-left:3px dashed var(--line)}
+.node{position:relative;display:flex;align-items:center;gap:12px;width:82%;margin:14px 0;padding:12px;border-radius:40px;border:2px solid var(--line);background:#1b2142}
+.node:nth-child(even){margin-left:18%}
+.node .ic{font-size:30px;width:52px;height:52px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none}
+.node.cur{border-color:var(--gold);animation:glow 1.6s infinite}@keyframes glow{50%{box-shadow:0 0 26px #f0c96a99}}
+.node.s{border-color:var(--good);background:#173f43}.node.f{border-color:var(--bad);background:#48213a}
+.cards{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.cards div{width:54px;height:76px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;animation:flip .6s both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button.again{display:block;width:auto;margin:0 0 8px auto;min-height:36px;padding:4px 14px;font-size:13px;border-radius:20px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const R={
+ seer:{g:1,i:"🔮",z:"梅林",e:"Merlin",dz:"你能看见邪方（莫德雷德除外）。引导好人，但别暴露自己！",de:"You see Evil (except Mordred). Guide your team, but stay hidden!"},
+ keeper:{g:1,i:"🛡️",z:"派西维尔",e:"Percival",dz:"你知道谁可能是梅林。保护真正的那位。",de:"You know who may be Merlin. Protect the real one."},
+ rabbit:{g:1,i:"⚔️",z:"忠臣",e:"Loyal Servant",dz:"忠诚的好人。观察、推理、投票。",de:"A loyal helper. Watch, deduce and vote."},
+ assassin:{g:0,i:"🗡️",z:"刺客",e:"Assassin",dz:"若好人完成三次任务，你可刺杀梅林来翻盘。",de:"If Good wins 3 quests, find and strike Merlin to win."},
+ fox:{g:0,i:"🎭",z:"莫甘娜",e:"Morgana",dz:"在派西维尔眼中，你看起来像梅林。",de:"To the Percival, you look like Merlin."},
+ lord:{g:0,i:"👑",z:"莫德雷德",e:"Mordred",dz:"梅林看不见你。",de:"Merlin cannot see you."},
+ lone:{g:0,i:"👤",z:"奥伯伦",e:"Oberon",dz:"你与其他邪方互不相识。",de:"You and the other Evil players don't know each other."},
+ minion:{g:0,i:"😈",z:"爪牙",e:"Minion",dz:"破坏任务，隐藏身份。",de:"Sabotage quests and stay hidden."}
+};
+const PETS=[
+["橘猫","Orange Tabby","c","#f2a34a","#fff0d8","tabby"],["奶牛猫","Tuxedo Cat","c","#2c2c34","#fff","blaze"],["暹罗猫","Siamese","c","#ecdcc0","#6b4a3a","mask"],
+["英短蓝猫","British Blue","c","#8e9bb0","#b8c2d2",""],["三花猫","Calico","c","#fbf3e6","#fff","calico"],["黑猫","Black Cat","c","#25232e","#3d3a4a",""],
+["柯基","Corgi","p","#e59a45","#fff","blaze"],["柴犬","Shiba Inu","p","#d98b3f","#fbe9cc",""],["哈士奇","Husky","p","#6f7889","#fff","husky"],
+["金毛","Golden Retriever","f","#e3ad55","#f3d193",""],["斑点狗","Dalmatian","f","#f7f5f0","#fff","spots"],["泰迪","Poodle","f","#a9673f","#cf9469","curly"]];
+function pet(i,c=""){
+ const [z,e,t,col,m,mk]=PETS[i],dk="#2a2030";
+ const ears=t==="f"?`<ellipse cx="20" cy="52" rx="13" ry="27" transform="rotate(18 20 52)" fill="${mk==="spots"?dk:col}"/><ellipse cx="80" cy="52" rx="13" ry="27" transform="rotate(-18 80 52)" fill="${mk==="spots"?dk:col}"/>`
+  :`<path d="M18 ${t==="p"?8:14}L45 32L18 52Z M82 ${t==="p"?8:14}L55 32L82 52Z" fill="${col}"/><path d="M23 22L37 33L23 42Z M77 22L63 33L77 42Z" fill="#f3a7a7"/>`;
+ let x="";
+ if(mk==="tabby")x='<path d="M50 27V41M39 29L42 40M61 29L58 40" stroke="#c46f22" stroke-width="4" stroke-linecap="round"/>';
+ if(mk==="blaze")x=`<path d="M50 28L59 62H41Z" fill="${m}"/>`;
+ if(mk==="husky")x=`<path d="M50 40Q34 30 27 50Q20 76 50 84Q80 76 73 50Q66 30 50 40Z" fill="${m}"/>`;
+ if(mk==="mask")x=`<ellipse cx="50" cy="60" rx="21" ry="19" fill="${m}"/>`;
+ if(mk==="calico")x='<path d="M23 48Q27 27 48 29Q45 48 23 54Z" fill="#e79a43"/><path d="M77 48Q73 27 55 29Q58 47 77 54Z" fill="#3b3038"/>';
+ if(mk==="spots")x=[[34,37,5],[68,40,4],[27,66,4],[72,70,5],[55,32,3]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="${dk}"/>`).join("");
+ if(mk==="curly")x=[[34,31],[50,26],[66,31],[42,35],[58,35]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="${col}" stroke="${m}" stroke-width="1.5"/>`).join("");
+ const muzzle=mk==="mask"?"":`<ellipse cx="50" cy="69" rx="17" ry="13" fill="${m}"/>`;
+ const whisk=t==="c"?'<path d="M30 66L10 62M30 71L11 75M70 66L90 62M70 71L89 75" stroke="#cfc8d8" stroke-width="1.5"/>':"";
+ const bg=["#ffd6a5","#bde0fe","#caffbf","#ffc6ff","#a8dadc","#fdffb6"][i%6];
+ return `<svg class="av ${c}" viewBox="0 0 100 100" role="img" aria-label="${e}"><rect width="100" height="100" fill="${bg}"/>${t==="f"?"":ears}<ellipse cx="50" cy="58" rx="33" ry="31" fill="${col}"/>${x}${t==="f"?ears:""}${muzzle}
+ <circle cx="37" cy="54" r="6" fill="#fff"/><circle cx="63" cy="54" r="6" fill="#fff"/><circle cx="37" cy="55" r="4" fill="${dk}"/><circle cx="63" cy="55" r="4" fill="${dk}"/><path d="M45 63H55L50 69Z" fill="${mk==="mask"?"#f3a7a7":dk}"/><path d="M50 69Q46 76 42 72M50 69Q54 76 58 72" fill="none" stroke="${mk==="mask"?"#f3a7a7":dk}" stroke-width="2" stroke-linecap="round"/>${whisk}</svg>`;
+}
+const QUESTS=[["🩸","一血争夺战","Fight for First Blood"],["🐉","小龙团","Dragon Fight"],["👁️","峡谷先锋争夺","Rift Herald Skirmish"],["👾","大龙团战","The Baron Teamfight"],["💎","决战水晶","Final Push on the Nexus"]];
+const EVIL={5:2,6:2,7:3,8:3,9:3,10:4};
+const SIZE={5:[2,3,2,3,3],6:[2,3,4,3,4],7:[2,3,3,4,4],8:[3,4,4,5,5],9:[3,4,4,5,5],10:[3,4,4,5,5]};
+const KEY="avalon2";
+const fresh=()=>({screen:"home",n:5,names:[],av:[0,6,1,7,2,8,3,9,4,10],opt:{keeper:true,fox:true,lord:false,lone:false}});
+let S=fresh(),msg="";
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.screen)S=v}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const bi=(z,e)=>`${z}<small>${e}</small>`;
+const btn=(a,z,e,c="",v="",dis=false)=>`<button class="${c}" data-a="${a}" data-v="${v}" ${dis?"disabled":""}>${bi(z,e)}</button>`;
+const name=i=>esc(S.names[i]||`玩家${i+1}`);
+const av=(i,c)=>pet(S.av[i],c);
+const face=i=>`<div class="center">${av(i,"xl")}<div class="names">${name(i)}</div></div>`;
+const need=()=>SIZE[S.n][S.quest];
+const twoFails=()=>S.quest===3&&S.n>=7;
+const specialEvil=()=>1+["fox","lord","lone"].filter(k=>S.opt[k]).length;
+
+function deal(){
+ const n=S.n,o=S.opt;
+ const good=["seer"];if(o.keeper)good.push("keeper");
+ while(good.length<n-EVIL[n])good.push("rabbit");
+ const evil=["assassin"];["fox","lord","lone"].forEach(k=>o[k]&&evil.push(k));
+ while(evil.length<EVIL[n])evil.push("minion");
+ S.roles=shuffle(good.concat(evil));
+ Object.assign(S,{who:0,shown:false,leader:rnd(n),quest:0,results:[],rejects:0,team:[],log:[]});
+}
+function sight(i){
+ const r=S.roles[i],list=f=>S.roles.map((x,j)=>j!==i&&f(x)?j:-1).filter(j=>j>=0);
+ let ids=[],z="",e="";
+ if(r==="seer"){ids=list(x=>!R[x].g&&x!=="lord");z="这些人是邪方";e="These players are Evil"}
+ else if(r==="keeper"){ids=list(x=>x==="seer"||x==="fox");z=ids.length>1?"其中一位是梅林，另一位是莫甘娜":"这位是梅林";e=ids.length>1?"One is Merlin, one is Morgana":"This is Merlin"}
+ else if(!R[r].g&&r!=="lone"){ids=list(x=>!R[x].g&&x!=="lone");z="你的邪方同伴";e="Your Evil teammates"}
+ else return "";
+ return `<div class="card center">${bi(z,e)}<div class="faces">${ids.map(face).join("")||"无 None"}</div></div>`;
+}
+function roleCard(i){
+ const r=R[S.roles[i]];
+ return `<div class="card center flip">${face(i)}<div class="big">${r.i}</div><h2 style="color:var(--${r.g?"good":"bad"})">${r.z} ${r.e}</h2>
+ <div>${r.g?"好人阵营 · Good":"邪方阵营 · Evil"}</div><p>${bi(r.dz,r.de)}</p></div>${sight(i)}`;
+}
+function board(){
+ return `<div class="quests">${[0,1,2,3,4].map(i=>{const x=S.results[i];return `<div class="q ${x===true?"s":x===false?"f":i===S.quest?"cur":""}">${x===true?"✓":x===false?"✗":SIZE[S.n][i]+(i===3&&S.n>=7?"*":"")}</div>`}).join("")}</div>
+ <div class="center">${bi(`连续否决 ${S.rejects}/5`,`Rejected teams in a row: ${S.rejects}/5`)}</div>`;
+}
+const end=(good,z,e)=>{S.win={good,z,e};S.screen="end"};
+
+const V={
+home:()=>`<div class="center big float">⚔️</div><h1>阿瓦隆 Avalon</h1><div class="center en">5–10 players · one phone<br>非官方自制版 Unofficial fan-made version<br>与 Riot Games 无关 Not affiliated with Riot Games</div>
+ <div class="card">${bi("好人要完成三次任务，坏人要暗中破坏。找出身边的内鬼！","Good must complete three quests while hidden Evil players sabotage them.")}</div>
+ ${btn("go","开始设置","Set up a game","primary","setup")}${btn("go","游戏规则","How to play","","rules")}`,
+rules:()=>`<h2>规则 How to play</h2>
+ ${[["每人秘密查看身份。","Everyone secretly checks their role."],
+ ["队长选队员，全员讨论后同时举手表决。过半同意才通过，平票算否决。","The leader picks a team. Discuss, then all vote by show of hands. More than half must approve; a tie rejects."],
+ ["队员轮流拿手机秘密出牌。好人只能成功，邪方可选失败。","Team members secretly play a card. Good must play Success; Evil may play Fail."],
+ ["一张失败即任务失败（7人及以上的第4次任务需两张，标 *）。","One Fail sinks a quest (the 4th quest needs two with 7+ players, marked *)."],
+ ["三次失败，或连续五次否决，邪方胜。","Evil wins with 3 failed quests or 5 rejected teams in a row."],
+ ["三次成功后，刺客指认梅林。猜中则邪方翻盘。","After 3 successes, the Assassin names Merlin. A correct guess wins it for Evil."]].map((x,i)=>`<div class="card">${i+1}. ${bi(...x)}</div>`).join("")}
+ <h2>角色 Roles</h2>${Object.values(R).map(r=>`<div class="card">${r.i} <b>${r.z} ${r.e}</b> · ${r.g?"好 Good":"邪 Evil"}${bi(r.dz,r.de)}</div>`).join("")}
+ ${btn("go","返回","Back","primary",S.rulesFrom||"home")}`,
+setup:()=>{const bad=specialEvil()>EVIL[S.n];return `<h2>${bi("游戏设置","Setup")}</h2>
+ <div class="card center">${bi("人数","Players")}<div class="row">${btn("num","−","fewer","",-1,S.n<=5)}<div class="big">${S.n}</div>${btn("num","+","more","",1,S.n>=10)}</div>
+ ${bi(`好人 ${S.n-EVIL[S.n]} · 邪方 ${EVIL[S.n]}`,`Good ${S.n-EVIL[S.n]} · Evil ${EVIL[S.n]}`)}</div>
+ <div class="card">${bi("点头像选宠物，按座位顺序填名字","Tap a face to pick a pet. Names in seating order")}${Array.from({length:S.n},(_,i)=>`<div class="prow"><button data-a="avopen" data-v="${i}" aria-label="choose avatar ${i+1}">${av(i)}</button><input type="text" maxlength="12" data-n="${i}" value="${esc(S.names[i]||"")}" placeholder="玩家 Player ${i+1}" aria-label="Player ${i+1} name"></div>`).join("")}</div>
+ <div class="card">${bi("特殊角色（梅林与刺客必有）","Optional roles (Merlin and Assassin always play)")}
+ ${["keeper","fox","lord","lone"].map(k=>`<label class="opt"><input type="checkbox" data-o="${k}" ${S.opt[k]?"checked":""}><span>${R[k].i} ${bi(R[k].z,R[k].e)}</span></label>`).join("")}</div>
+ ${bad?`<div class="card center" style="color:var(--bad)">${bi(`邪方特殊角色太多，最多 ${EVIL[S.n]} 个（含刺客）`,`Too many Evil roles: max ${EVIL[S.n]} including the Assassin`)}</div>`:""}
+ ${btn("deal","发身份牌","Deal roles","primary","",bad)}${btn("go","返回","Back","","home")}`},
+reveal:()=>!S.shown?`<div class="center big float">📱</div><h2>${bi("请把手机交给","Pass the phone to")}</h2>${face(S.who)}${btn("show","我是本人，查看身份","It's me. Show my role","primary")}`
+ :`${roleCard(S.who)}${btn("next","记住了，隐藏","Got it. Hide","primary")}`,
+pick:()=>`${board()}<div class="center big">${QUESTS[S.quest][0]}</div><h2>${bi(QUESTS[S.quest][1],QUESTS[S.quest][2])}</h2><h2>${bi(`第 ${S.quest+1} 次任务 · 队长：${name(S.leader)}`,`Quest ${S.quest+1} · Leader: ${name(S.leader)}`)}</h2>
+ <div class="center">${bi(`选 ${need()} 人出任务${twoFails()?"（需两张失败）":""}`,`Pick ${need()} players${twoFails()?" (needs 2 Fails to fail)":""}`)}</div>
+ <div class="grid">${S.names.slice(0,S.n).map((_,i)=>`<button class="${S.team.includes(i)?"sel":""}" data-a="pick" data-v="${i}">${av(i)}<br>${name(i)}</button>`).join("")}</div>
+ ${btn("go","提交表决","Put it to a vote","primary","vote",S.team.length!==need())}${btn("go","忘了身份？","Check my role again","","peek")}${btn("go","任务地图","Quest map","","map")}`,
+vote:()=>`${board()}<h2>${bi("全员举手表决","Everyone votes by show of hands")}</h2><div class="card faces">${S.team.map(face).join("")}</div>
+ <div class="center">${bi("数到三，同时举手同意或反对","Count to three, then raise hands to approve")}</div>
+ ${btn("ok","通过（过半同意）","Approved (majority)","good")}${btn("no","否决（含平票）","Rejected (or tie)","bad")}${btn("go","改队伍","Change team","","pick")}`,
+quest:()=>{const i=S.team[S.who];if(!S.shown)return `<div class="center big">🤫</div><h2>${bi("秘密出牌，交给","Secret card. Pass to")}</h2>${face(i)}${btn("show","我是本人","It's me","primary")}`;
+ const b=[btn("card","成功","Success","good",1),btn("card","失败","Fail","bad",0)];if(S.flip)b.reverse();
+ return `${face(i)}<div class="center">${bi("别让别人看到你的选择","Keep your choice hidden")}</div><div class="center" style="color:var(--gold)">${msg}</div>${b.join("")}`},
+result:()=>{const ok=S.results[S.quest];return `<div class="center big">${ok?"✨":"💥"}</div><h2>${ok?bi("任务成功","Quest succeeded"):bi("任务失败","Quest failed")}</h2>
+ <div class="cards">${S.played.map((f,i)=>`<div style="animation-delay:${.4+i*.45}s;background:var(--${f?"bad":"good"})">${f?"✗":"✓"}</div>`).join("")}</div><div class="card center">${bi(`失败牌：${S.fails} 张`,`Fail cards: ${S.fails}`)}</div>${btn("after","继续","Continue","primary")}`},
+map:()=>`<h2>${bi("任务地图","Quest map")}</h2><div class="map">${QUESTS.map((q,i)=>{const x=S.results[i];return `<div class="node ${x===true?"s":x===false?"f":i===S.quest?"cur":""}"><div class="ic">${x===true?"✅":x===false?"💥":q[0]}</div><div>${bi(q[1],q[2])}<small>${SIZE[S.n][i]} 人 players${i===3&&S.n>=7?" · 需2张失败 needs 2 Fails":""}</small></div></div>`}).join("")}</div>
+ <div class="center">${bi(`连续否决 ${S.rejects}/5`,`Rejected teams in a row: ${S.rejects}/5`)}</div>${btn("go","出发做任务","Start this quest","primary","pick")}${btn("go","规则","Rules","","rules")}`,
+avatar:()=>`<h2>${bi(`${name(S.av_i)} 选头像`,"Pick your pet")}</h2><div class="avgrid">${PETS.map((p,k)=>`<button class="${S.av[S.av_i]===k?"sel":""}" data-a="avset" data-v="${k}">${pet(k)}${bi(p[0],p[1])}</button>`).join("")}</div>${btn("go","返回","Back","primary","setup")}`,
+restart:()=>`<div class="center big float">🔄</div><h2>${bi("重新开始？","Start over?")}</h2><div class="center">${bi("本局进度会清除","This game's progress will be lost")}</div>
+ ${btn("deal","同样的人重新发牌","Same players, deal again","primary")}${btn("go","改人数或角色","Change players or roles","","setup")}${btn("go","回到首页","Home","","home")}${btn("cancel","继续本局","Keep playing")}`,
+confirm:()=>`${face(S.target)}<h2>${bi("确定指认这位是梅林？","Is this your Merlin guess?")}</h2>${btn("kill","确定指认","Confirm","bad",S.target)}${btn("go","重新选","Choose again","","assassin")}`,
+assassin:()=>`<div class="center big">🗡️</div><h2>${bi("最后一击","The final strike")}</h2><div class="card center">${bi(`刺客是 ${name(S.roles.indexOf("assassin"))}。邪方可以讨论，然后由刺客指认梅林。`,`${name(S.roles.indexOf("assassin"))} is the Assassin. Evil may discuss, then the Assassin picks Merlin.`)}</div>
+ <div class="grid">${S.roles.map((r,i)=>R[r].g?`<button data-a="target" data-v="${i}">${av(i)}<br>${name(i)}</button>`:"").join("")}</div>`,
+peek:()=>S.peek==null?`<h2>${bi("你是谁？","Who are you?")}</h2><div class="grid">${S.roles.map((_,i)=>`<button data-a="peek" data-v="${i}">${av(i)}<br>${name(i)}</button>`).join("")}</div>${btn("go","返回","Back","primary","pick")}`
+ :!S.shown?`<h2>${bi(`只有 ${name(S.peek)} 可以看`,`Only ${name(S.peek)} should look`)}</h2>${btn("show","查看","Show","primary")}${btn("go","返回","Back","","pick")}`:`${roleCard(S.peek)}${btn("go","隐藏","Hide","primary","pick")}`,
+end:()=>`<div class="center big">${S.win.good?"🏆":"😈"}</div><h1>${S.win.good?"好人胜利":"邪方胜利"}</h1><div class="center en">${S.win.good?"Good wins":"Evil wins"}</div>
+ <div class="card center">${bi(S.win.z,S.win.e)}</div><div class="card">${S.roles.map((r,i)=>`<div class="who" style="justify-content:flex-start;margin:6px 0">${av(i)} ${R[r].i} ${name(i)}：${R[r].z} ${R[r].e}</div>`).join("")}</div>
+ ${btn("deal","同样的人再来一局","Play again, same players","primary")}${btn("go","重新设置","New setup","","setup")}`
+};
+let seen="";
+function render(){save();const el=document.getElementById("app"),k=[S.screen,S.shown,S.who,S.quest,S.peek].join();el.className="";el.innerHTML=(["reveal","map","pick","vote","quest","result","assassin","confirm","peek"].includes(S.screen)?`<button class="again" data-a="restart">↻ 重新开始 Restart</button>`:"")+V[S.screen]();if(k!==seen){void el.offsetWidth;el.className="enter";seen=k}}
+function act(a,v){
+ msg="";
+ if(a==="avopen"){S.av_i=Number(v);S.screen="avatar"}
+ if(a==="avset"){const k=Number(v),o=S.av.indexOf(k);if(o>=0)S.av[o]=S.av[S.av_i];S.av[S.av_i]=k;S.screen="setup"}
+ if(a==="go"){if(v==="rules")S.rulesFrom=S.screen;S.screen=v;S.shown=false;S.peek=null}
+ if(a==="num"){S.n=Math.min(10,Math.max(5,S.n+Number(v)))}
+ if(a==="deal"){for(let i=0;i<S.n;i++)S.names[i]=(S.names[i]||"").trim()||`玩家${i+1}`;deal();S.screen="reveal"}
+ if(a==="show")S.shown=true;
+ if(a==="next"){S.shown=false;if(++S.who>=S.n)S.screen="map"}
+ if(a==="pick"){const i=Number(v),k=S.team.indexOf(i);if(k>=0)S.team.splice(k,1);else if(S.team.length<need())S.team.push(i)}
+ if(a==="ok"){S.screen="quest";S.who=0;S.fails=0;S.played=[];S.shown=false;S.rejects=0;S.flip=rnd(2)}
+ if(a==="no"){S.rejects++;S.team=[];S.leader=(S.leader+1)%S.n;S.screen="pick";if(S.rejects>=5)end(false,"队伍连续五次被否决","Five teams were rejected in a row")}
+ if(a==="card"){
+  const fail=v==="0";
+  if(fail&&R[S.roles[S.team[S.who]]].g){msg="好人只能选成功<br>Good players must choose Success"}
+  else{if(fail)S.fails++;S.played.push(fail);S.shown=false;S.flip=rnd(2);if(++S.who>=S.team.length){shuffle(S.played);S.results[S.quest]=S.fails<(twoFails()?2:1);S.screen="result"}}
+ }
+ if(a==="after"){
+  const s=S.results.filter(x=>x).length,f=S.results.length-s;
+  if(f>=3)end(false,"三次任务被破坏","Three quests were sabotaged");
+  else if(s>=3)S.screen="assassin";
+  else{S.quest++;S.team=[];S.leader=(S.leader+1)%S.n;S.screen="map"}
+ }
+ if(a==="kill"){const hit=S.roles[v]==="seer";end(!hit,hit?"刺客找到了梅林！":"梅林安然无恙",hit?"The Assassin found Merlin!":"Merlin survived")}
+ if(a==="peek"){S.peek=Number(v);S.shown=false}
+ if(a==="target"){S.target=Number(v);S.screen="confirm"}
+ if(a==="restart"){S.back=S.screen;S.screen="restart"}
+ if(a==="cancel"){S.screen=S.back;S.shown=false;S.peek=null}
+ render();window.scrollTo(0,0);
+}
+let last=0;
+document.addEventListener("click",ev=>{const b=ev.target.closest("button[data-a]");if(!b||b.disabled)return;if(Date.now()-last<300)return;last=Date.now();act(b.dataset.a,b.dataset.v)});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset.n!=null){S.names[t.dataset.n]=t.value;save()}});
+document.addEventListener("change",ev=>{const k=ev.target.dataset.o;if(k){S.opt[k]=ev.target.checked;render()}});
+render();
+</script>
+</body>
+</html>
